@@ -1,16 +1,18 @@
 package io.github.emberbocor.ranchingdispensers.ranching;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.function.Predicate;
 
 import io.github.emberbocor.ranchingdispensers.config.ServerConfig;
 import io.github.emberbocor.ranchingdispensers.mixin.AnimalAccessor;
-import io.github.emberbocor.ranchingdispensers.mixin.DispenserBlockAccessor;
 import io.github.emberbocor.ranchingdispensers.mixin.MushroomCowAccessor;
 import io.github.emberbocor.ranchingdispensers.platform.Services;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.AgeableMob;
@@ -30,20 +32,17 @@ public final class RanchingActions {
     private RanchingActions() {
     }
 
-    /** Returns null when the original dispenser behavior should continue. */
-    public static ItemStack dispense(BlockSource source, ItemStack stack, DefaultDispenseItemBehavior behavior) {
+    /** Returns null when the next dispense behavior should be tried. */
+    public static ItemStack dispense(BlockSource source, ItemStack stack) {
         ServerConfig.Settings settings = ServerConfig.settings();
         if (!settings.enabled() || !source.state().is(Blocks.DISPENSER)) {
             return null;
         }
         if (stack.is(Items.BUCKET)) {
-            // Vanilla's bucket handler calls super.execute only after fluid pickup fails.
-            if (settings.milkAnimals() && behavior == DispenserBlock.DISPENSER_REGISTRY.get(Items.BUCKET)) {
-                return milk(source, stack);
-            }
-            return null;
+            // Reached only when the behaviors before the drop failed; in vanilla that is the fluid pickup.
+            return settings.milkAnimals() ? milk(source, stack) : null;
         }
-        if (behavior != DispenserBlockAccessor.ranchingdispensers$getDefaultBehavior()) {
+        if (!usesDefaultBehaviors(stack)) {
             return null;
         }
         if (stack.is(Items.BOWL) && settings.collectStew()) {
@@ -55,6 +54,11 @@ public final class RanchingActions {
             return feed(source, stack, settings, woolRegrowth);
         }
         return null;
+    }
+
+    private static boolean usesDefaultBehaviors(ItemStack stack) {
+        Holder<List<DispenseBehavior>> behaviors = stack.get(DataComponents.DISPENSE_BEHAVIOR);
+        return behaviors != null && behaviors.is(DispenseBehaviorIds.DEFAULT);
     }
 
     private static boolean isSupportedFood(ItemStack stack) {

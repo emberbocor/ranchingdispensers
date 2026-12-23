@@ -5,8 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AnimalAccessor",
-    "DispenserBlockAccessor",
-    "DefaultDispenseItemBehaviorMixin",
+    "DispenserBlockMixin",
     "MushroomCowAccessor"
   ],
   "injectors": {

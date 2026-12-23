@@ -23,7 +23,7 @@ The dispenser still selects one nonempty slot at random. Each pulse performs at 
 
 - Food follows Minecraft's animal food tags and `isFood` checks, including data pack changes after reload. Defaults are wheat for cows/mooshrooms/sheep/goats; carrots, potatoes or beetroot for pigs; chicken seeds; and carrots, golden carrots or dandelions for rabbits. Only the seven listed entity types and their vanilla variants are included.
 - Adults need age zero and must not already be in love. Babies gain about 10% of remaining growth time, rounded down to whole seconds. Near adulthood, a valid meal can consume food while adding zero seconds of growth; no minimum growth is imposed.
-- Existing special dispenser handlers take priority over feeding, even if a data pack marks their items as food. Bone meal, projectiles, armor, shears and filled buckets retain their handlers. Flowers that prepare a brown mooshroom's effects must still be given by a player.
+- Items with their own `dispense_behavior` keep it, even if a data pack marks them as food; only items with Minecraft's default behavior can be fed. Bone meal, projectiles, armor, shears and filled buckets are unchanged. Flowers that prepare a brown mooshroom's effects must still be given by a player.
 - An empty bucket first attempts original fluid pickup once. If that fails, a valid adult can supply milk, without an added cooldown. Successful fluid pickup ends that pulse.
 - One empty container becomes one result. If the input stack runs out, its slot holds the result. Otherwise the result is inserted into the dispenser; if there is no space, it is ejected. Hoppers still move items normally.
 - Suspicious stew consumes all prepared effects. The next bowl yields ordinary mushroom stew until a player prepares another effect.
@@ -35,13 +35,13 @@ The dispenser still selects one nonempty slot at random. Each pulse performs at 
 
 | | NeoForge | Forge | Fabric |
 |---|---|---|---|
-| Minecraft | 26.3 | 26.3 | 26.3 |
+| Minecraft | 26.4–26.4.1 | 26.4–26.4.1 | 26.4–26.4.1 |
 | Java | 25 | 25 | 25 |
-| Loader | NeoForge 26.3.0.0-beta or newer | Forge 66.0.0 or newer | Fabric Loader 0.19.3 or newer |
-| Other | | | Fabric API 0.160.5+26.3 or newer for Minecraft 26.3 |
-| Jar | `ranchingdispensers-neoforge-26.3-<version>.jar` | `ranchingdispensers-forge-26.3-<version>.jar` | `ranchingdispensers-fabric-26.3-<version>.jar` |
+| Loader | NeoForge 26.4.0.0-beta or newer for your Minecraft version | Forge 67.0.0 (26.4) or 68.0.0 (26.4.1) or newer for that Minecraft version | Fabric Loader 0.20.0 or newer |
+| Other | | | Fabric API 0.169.2+26.4 or newer for Minecraft 26.4–26.4.1 |
+| Jar | `ranchingdispensers-neoforge-26.4-26.4.1-<version>.jar` | `ranchingdispensers-forge-26.4-26.4.1-<version>.jar` | `ranchingdispensers-fabric-26.4-26.4.1-<version>.jar` |
 
-On Minecraft 26.3, NeoForge and Forge are separate loaders that do not run each other's mods, so each has its own jar. Pick the jar that matches your game's loader.
+On Minecraft 26.4–26.4.1, NeoForge and Forge are separate loaders that do not run each other's mods, so each has its own jar. Pick the jar that matches your game's loader.
 
 ### Client and server
 
@@ -75,11 +75,12 @@ Removing the mod restores vanilla dispensing. Growth, breeding, wool changes and
 
 ## Compatibility
 
-- Targets Minecraft 26.3. Use one matching loader jar at a time.
+- Targets Minecraft 26.4–26.4.1. Use one matching loader jar at a time.
 - Sheep Wool Regrowth is optional and detected by mod ID, with no required dependency or direct class linkage.
 - Growth and breeding keep vanilla methods so cooldown hooks such as Instant Breeding can apply. Other mods can still change eligibility, growth, breeding and feedback.
-- Data packs can change food tags. Items with special dispenser handlers retain those handlers; adding them to a food tag does not enable automatic feeding with them.
-- Mods replacing dispenser behaviors or injecting into the same default/fallback execution may take priority or conflict. Smart Dispensers, Carpet Extra and arbitrary dispenser modifications have no compatibility guarantee.
+- Data packs can change food tags. Items whose `dispense_behavior` is not `minecraft:default` are never used for feeding, even when added to a food tag.
+- Ranching runs right before a dispenser would throw the item out (`minecraft:drop_item`). Behaviors that data packs or mods put earlier in the list come first, and a list without `drop_item` gets no ranching. Smart Dispensers, Carpet Extra and arbitrary dispenser modifications have no compatibility guarantee.
+- On Forge, a dispenser facing a chest, hopper or other container inserts the item into it, so animals in that block space are not fed, milked or used for stew. NeoForge and Fabric are not affected.
 
 ## Building from source
 
@@ -91,7 +92,7 @@ Use JDK 25 and the included Gradle wrapper:
 
 Release jars are written to `neoforge/build/libs/`, `forge/build/libs/` and `fabric/build/libs/`. Use Fabric's ordinary jar from `fabric/build/libs/`; development jars are not release artifacts.
 
-Development profiles use `runs/26.3/neoforge` for both NeoForge sides, and separate `runs/26.3/forge-client`, `forge-server`, `fabric-client` and `fabric-server` directories. These directories are ignored by Git.
+Development profiles use `runs/26.4/neoforge` for both NeoForge sides, and separate `runs/26.4/forge-client`, `forge-server`, `fabric-client` and `fabric-server` directories. These directories are ignored by Git.
 
 ## License
 
